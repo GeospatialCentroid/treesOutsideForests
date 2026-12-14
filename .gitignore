@@ -36,8 +36,11 @@ data/*
 *.tar.gz
 *.7z
 !data/reference/**/*.gpkg
+# GDAL statistics sidecars of the ignored rasters
+*.aux.xml
 
 # OS
+._*
 .DS_Store
 desktop.ini
 Thumbs.db

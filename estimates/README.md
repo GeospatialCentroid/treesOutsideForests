@@ -29,6 +29,8 @@ every MLRA and the LRR). Settings live in the `estimates` section of the root
 | `functions/estimators.R` | `estimate_mlra()`, `estimate_lrr()`, `ratio_estimate()`. |
 | `functions/synthetic.R` | `synthetic_truth()`, `synthetic_cells()`: seeded stand-in for the model output. |
 | `tools/make_synthetic_cells.R` | Writes the synthetic table and its truth to `estimates$synthetic$out_dir`. |
+| `tools/mlra_aoi_areas.R` | Partner tables against the any-year mask: `mlraAreas_lrr_F.csv` (full MLRA extents) and `aoiAreasByMlra_lrr_F.csv` (the clipped AOIs summed per MLRA), each with an LRR total row. Needs `01_aoi_areas.R`. |
+| `tools/aoi_plot_areas.R` | The plot-level companion, `aoiPlotAreas_lrr_F.csv`: one row per clipped AOI on the same mask; checks that its MLRA sums reproduce `aoiAreasByMlra_lrr_F.csv`. |
 | `test/test_estimators.R` | Hand-built table with known answers (the worked example below); exits 1 on any mismatch. |
 | `test/test_synthetic_recovery.R` | Generates the synthetic table, round-trips it through the reader, and checks every MLRA and LRR estimate against the truth within 3 standard errors. No masks needed. |
 
@@ -37,6 +39,8 @@ Rscript estimates/test/test_estimators.R
 Rscript estimates/test/test_synthetic_recovery.R
 Rscript estimates/tools/make_synthetic_cells.R   # then source("estimates/00_run_estimates.R")
 Rscript estimates/01_aoi_areas.R                 # clipped AOIs and their areas (needs the combined masks)
+Rscript estimates/tools/mlra_aoi_areas.R         # MLRA and AOI area tables against the any-year mask
+Rscript estimates/tools/aoi_plot_areas.R         # the same per AOI
 Rscript estimates/02_placeholder_tof.R           # the partner spreadsheet
 Rscript estimates/03_montecarlo_replicates.R     # 50,000 replicates per AOI for 2020, Parquet (about 4 minutes)
 Rscript estimates/test/test_replicate_estimators.R

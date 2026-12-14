@@ -1,12 +1,12 @@
 # ==============================================================================
-# TEMP: plot-level companion to aoiAreasByMlra_lrr_<LRR>.csv. One row per
+# Plot-level companion to aoiAreasByMlra_lrr_<LRR>.csv. One row per
 # sampled AOI (the 1 km cell clipped to the MLRA that drew it) with its total,
 # masked and eligible area against the any-year combined mask, the same mask
-# and method as estimates/tools/tmp_mlra_aoi_areas.R. Summing this table by
+# and method as estimates/tools/mlra_aoi_areas.R. Summing this table by
 # MLRA reproduces aoiAreasByMlra_lrr_<LRR>.csv; the script checks that.
-#   Rscript estimates/tools/tmp_aoi_plot_areas.R
+#   Rscript estimates/tools/aoi_plot_areas.R
 # Needs estimates/01_aoi_areas.R (the clipped AOI GeoPackage) and
-# tmp_mlra_aoi_areas.R (the MLRA sums, for the check).
+# mlra_aoi_areas.R (the MLRA sums, for the check).
 #
 # Columns: id, MLRA_ID, MLRARSYM, mask, cell_m2 (full 1 km cell), total_m2 (AOI
 # area inside the MLRA), masked_m2, eligible_m2 (m²), masked_pct, clipped (AOI

@@ -1,7 +1,7 @@
 # ==============================================================================
-# TEMP: total and masked areas for LRR F, two summary tables, one row per MLRA
+# Total and masked areas for LRR F, two summary tables, one row per MLRA
 # and target year plus an LRR total row (the MLRAs partition the LRR).
-#   Rscript estimates/tools/tmp_mlra_aoi_areas.R
+#   Rscript estimates/tools/mlra_aoi_areas.R
 #
 # Sheet 1  mlraAreas_lrr_<LRR>.csv       the full extent of every MLRA polygon
 # Sheet 2  aoiAreasByMlra_lrr_<LRR>.csv  the sampled AOIs (1 km cells clipped

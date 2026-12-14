@@ -146,9 +146,12 @@ model/tools/run_guarded.sh ~/venvs/tof-rocm/bin/python model/02_train.py --run-n
 
 The runs are `20260927_P3b_lean_s{1,2,3}`; with `20260926_B0_base_s1` they
 are the only runs whose probability rasters were kept in the 28 September
-prune. Every other run keeps its scorecard, tables, checkpoint and binary
-maps, and its rasters regenerate in about a minute (suite) or six to twelve
-minutes (panel) on the GPU.
+prune. A second prune on 1 October 2026 removed the checkpoints and binary
+maps of every other run, which now keep only their scorecards, tables,
+configs and logs; scoring one of them again means retraining it from its
+`config.json`. The exception is `20260926_H5a_tversky07_s1`, whose `best.pt`
+was kept because it is the open control below. The same prune removed the
+`smoke_aug` run and `data/model/pairs/`, which `01_prepare.py` rebuilds.
 
 One control is still missing before the choice is final: Tversky alone with
 three seeds (its single seed, 0.271, is the only arm nominally better than
@@ -176,11 +179,7 @@ the candidate).
   `sddPool/work` in TrueNAS, or shortening that task's retention, releases
   the space. Until then, one whole-panel pass (11 GB) is affordable, not
   much more.
-- **Git.** The last commit is `7d466fb`. Uncommitted since: the year mode in
-  `harmonize/`, `late_season_weight` in the trainer and config, the
-  `--export-dir` / `--out-name` options on the panel predictor and runner,
-  the phase 2d and 3b experiment files, the pause / resume and post-chain
-  scripts, this file and the plan's sections 10.13 to 11.4.
+- **Git.** Everything up to the 28 September pause is committed (`5e1c72d`).
 - **Two one-off scripts were removed** (`tools/after_chain.sh`,
   `tools/after_phase3.sh`): their wait condition matched the shells that
   launched them and never fired. `tools/post_chain_20260927*.sh` are the
