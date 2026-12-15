@@ -1,6 +1,6 @@
 # ==============================================================================
 # One-off: derive the sampling-frame corrections table from the March 2026
-# 1 km grid (neymanSampling data/derived/grids/GreatPlains_1km_mlra.gpkg), the
+# 1 km grid (data/legacy/GreatPlains_1km_mlra.gpkg, copied from neymanSampling), the
 # grid the reference sample lists were drawn on.
 #
 # Why: the frame of an MLRA is "whole 1 km cells that intersect the MLRA
@@ -19,7 +19,7 @@ source(here::here("shared/R/setup.R"))
 pacman::p_load(sf, dplyr, purrr, readr)
 source(tof_root("sampling/functions/sample_grid.R"))
 
-MARCH_GRID <- "/home/dune/trueNAS/work/neymanSampling/data/derived/grids/GreatPlains_1km_mlra.gpkg"
+MARCH_GRID <- tof_root("data/legacy/GreatPlains_1km_mlra.gpkg")
 NEAR_M     <- 10      # cells within this distance of the boundary are examined
 SMALL_M2   <- 5000    # overlap below this counts as marginal (a 1000 m edge x 5 m)
 
