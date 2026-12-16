@@ -143,6 +143,9 @@ downloadNAIP_vsi <- function(aoi, year, exportFolder, buffer_m = 0) {
   }
   
   # 4. Process each intersecting tile
+  # Track which tiles produced a crop, so the recorded provenance names only the
+  # imagery that is really in the mosaic.
+  used <- rep(FALSE, length(image_urls))
   for (i in seq_along(image_urls)) {
     vsi_path <- paste0("/vsicurl/", image_urls[i])
     remote_rast <- terra::rast(vsi_path)
@@ -163,6 +166,7 @@ downloadNAIP_vsi <- function(aoi, year, exportFolder, buffer_m = 0) {
           datatype = "INT1U", 
           overwrite = TRUE
         )
+        used[i] <- TRUE
       },
       error = function(e) {
         if (grepl("extents do not overlap", e$message, ignore.case = TRUE)) {
@@ -174,15 +178,21 @@ downloadNAIP_vsi <- function(aoi, year, exportFolder, buffer_m = 0) {
     )
   }
   
-  # Build and return the metadata dataframe
+  # Build and return the metadata dataframe: one row per tile found, then only
+  # the tiles that wrote a file.
+  n_urls <- length(image_urls)
+  feats  <- search_results$features[seq_len(n_urls)]
   meta_df <- data.frame(
     aoi_id          = aoi$id[1],
     target_year     = year,
-    tile_index      = seq_along(search_results$features),
-    item_id         = sapply(search_results$features, function(f) f$id),
-    collection_date = sapply(search_results$features, function(f) f$properties$datetime),
-    naip_state      = sapply(search_results$features, function(f) f$properties[["naip:state"]])
+    tile_index      = seq_len(n_urls),
+    item_id         = sapply(feats, function(f) f$id),
+    collection_date = sapply(feats, function(f) f$properties$datetime),
+    naip_state      = sapply(feats, function(f) f$properties[["naip:state"]])
   )
+  n_searched <- nrow(meta_df)
+  meta_df <- meta_df[used, , drop = FALSE]
+  attr(meta_df, "n_searched") <- n_searched
   return(meta_df)
 }
 

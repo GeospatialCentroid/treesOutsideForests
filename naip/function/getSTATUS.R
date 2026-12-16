@@ -2,9 +2,9 @@
 #'
 #' Reads every status.json written by process_aoi() (one per AOI-year folder)
 #' and returns one row per file: aoi_id, target_year, actual_year, status,
-#' capture_dates, item_ids, naip_states, plus the folder and the file's
-#' modification time. Fields missing from a file (a failed task has no tile
-#' metadata) come back NA.
+#' capture_dates, item_ids, naip_states, aoi_coverage, tiles_searched,
+#' tiles_used, plus the folder and the file's modification time. Fields missing
+#' from a file (a failed task has no tile metadata) come back NA.
 #'
 #' @param local_working_dir Character. Path to the local processing/export directory.
 #' @return A data frame containing all completed/partial/failed status records.
@@ -22,7 +22,8 @@ compileStatus <- function(local_working_dir = tof_path(tof_config()$naip$paths$e
   }
 
   fields <- c("aoi_id", "target_year", "actual_year", "status",
-              "capture_dates", "item_ids", "naip_states")
+              "capture_dates", "item_ids", "naip_states",
+              "aoi_coverage", "tiles_searched", "tiles_used")
   pick <- function(js, key) {
     v <- js[[key]]
     if (is.null(v) || length(v) == 0) NA_character_ else paste(as.character(v), collapse = "; ")

@@ -64,13 +64,23 @@ mergeAndExportNAIP <- function(files, out_path, aoi, year, buffer_m = 250, buffe
     rast <- terra::sprc(rast_list) |>
       terra::mosaic(fun = "mean")
   } else {
-    rast <- terra::rast(files)
+    # Same helper as the multi-tile branch, so band names do not depend on how
+    # many tiles hit the AOI.
+    rast <- readAndName(files[1], target_crs = master_crs)
   }
   
   # Crop, resample, and mask to the dynamically buffered area
   m1 <- terra::crop(rast, aoi_buf_proj) |>
     terra::resample(temp, method = "bilinear") |>
     terra::mask(aoi_buf_proj)
+
+  # Measure how much of the 1 km AOI received pixels. Recorded only: no threshold
+  # is applied, so imagery selection is unchanged.
+  cov_cells  <- terra::mask(m1[[1]], aoi_proj)
+  expected   <- terra::mask(terra::init(m1[[1]], 1), aoi_proj)
+  n_expected <- terra::global(expected, "sum", na.rm = TRUE)[1, 1]
+  n_actual   <- terra::global(!is.na(cov_cells), "sum", na.rm = TRUE)[1, 1]
+  aoi_coverage <- if (is.finite(n_expected) && n_expected > 0) n_actual / n_expected else NA_real_
   
   # Export dynamically sized data
   export_buf <- file.path(
@@ -92,6 +102,8 @@ mergeAndExportNAIP <- function(files, out_path, aoi, year, buffer_m = 250, buffe
     terra::writeRaster(x = m2, export_1km, datatype = "INT1U", overwrite = TRUE)
     fix_alpha_band(export_1km)
   }
+
+  invisible(list(aoi_coverage = aoi_coverage))
 }
 
 mergeAndExportLidar <- function(files, out_path, aoi) {

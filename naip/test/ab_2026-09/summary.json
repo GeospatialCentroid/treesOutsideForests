@@ -1,0 +1,11 @@
+{
+  "pairs": 50,
+  "pixel_identical": 50,
+  "pixel_differing": 0,
+  "na_mask_mismatches": 0,
+  "geom_identical": 50,
+  "band1_red_original": 30,
+  "band1_red_adapted": 50,
+  "band_names_changed": 20,
+  "status_new_fields": ["aoi_coverage", "tiles_searched", "tiles_used"]
+}

@@ -93,7 +93,9 @@ process_aoi <- function(
       jsonlite::fromJSON(status_file)
     }, error = function(e) NULL)
     
-    if (!is.null(check) && check$status == "Success") {
+    # isTRUE() absorbs a missing or NA status in a malformed status.json, which
+    # would otherwise raise an uncaught error and abort the whole run.
+    if (isTRUE(check$status == "Success")) {
       if (!is.null(p)) p(step = 1, message = sprintf("Skipped %s (%s)", aoi_id, actual_year))
       return(check)
     }
@@ -120,7 +122,7 @@ process_aoi <- function(
     }
     
     # Crop, resample, mosaic, mask, and export directly to year-specific output folder
-    mergeAndExportNAIP(
+    merge_info <- mergeAndExportNAIP(
       files = naip_files,
       out_path = aoi_folder,
       aoi = aoi,
@@ -170,7 +172,12 @@ process_aoi <- function(
       status = "Success",
       capture_dates = paste(tile_meta$collection_date, collapse = "; "),
       item_ids = paste(tile_meta$item_id, collapse = "; "),
-      naip_states = paste(tile_meta$naip_state, collapse = "; ")
+      naip_states = paste(tile_meta$naip_state, collapse = "; "),
+      # Fraction of the 1 km AOI that actually received imagery.
+      aoi_coverage = round(merge_info$aoi_coverage, 5),
+      # How many of the tiles found by the search contributed to the mosaic.
+      tiles_searched = attr(tile_meta, "n_searched"),
+      tiles_used = nrow(tile_meta)
     )
     
     writeLines(jsonlite::toJSON(res, auto_unbox = TRUE, pretty = TRUE), status_file)
